@@ -1,0 +1,323 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "cautious 0.1.0",
+  "category": "assembly",
+  "source": {
+    "files": [
+      "assembler.cpp",
+      "build.sh",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV with FASTQ paths",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "count",
+      "title": "Count canonical 55-mers",
+      "detail": "Pool canonical 55-mers from all Illumina reads; reset at non-ACGT bases; ignore quality scores.",
+      "methods": [],
+      "condition": null,
+      "drops": "non-ACGT 55-mer windows",
+      "reads": [
+        "manifest"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "exec \"$DIR/assembler\" \"$1\" \"$2\" \"$3\""
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            28,
+            28
+          ],
+          "snippet": "constexpr int K = 55;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            93,
+            95
+          ],
+          "snippet": "if (a.hi < b.hi || (a.hi == b.hi && a.lo <= b.lo)) return a;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            347,
+            347
+          ],
+          "snippet": "std::ifstream in(manifest);"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            380,
+            390
+          ],
+          "snippet": "gzFile file = gzopen(path.c_str(), \"rb\");"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            401,
+            406
+          ],
+          "snippet": "unsigned b = encode_base(c);"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            412,
+            421
+          ],
+          "snippet": "if (run < K) continue;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            616,
+            628
+          ],
+          "snippet": "CountTable counts;"
+        }
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Keep repeated 55-mers",
+      "detail": "Keep only canonical 55-mers counted at least twice across the pooled reads.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/solid_kmer_filtering"
+      ],
+      "condition": null,
+      "drops": "55-mers observed once",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            455,
+            460
+          ],
+          "snippet": "constexpr uint16_t minimum_count = 2;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            465,
+            468
+          ],
+          "snippet": "if (n < minimum_count) return;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            633,
+            634
+          ],
+          "snippet": "GraphAssembler graph(std::move(counts));"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Build a de Bruijn graph",
+      "detail": "Connect retained 55-mers by exact 54-base overlaps, with forward and reverse traversal orientations.",
+      "methods": [
+        "graph_model/de_bruijn_graph/single_k_de_bruijn"
+      ],
+      "condition": "If 55-mers remain",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            460,
+            460
+          ],
+          "snippet": "if (solid == 0) return;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            467,
+            468
+          ],
+          "snippet": "nodes_.push_back(Node{key, reverse_complement(key), n, 0, 0});"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            476,
+            485
+          ],
+          "snippet": "for (unsigned b = 0; b < 4; ++b) {"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            480,
+            481
+          ],
+          "snippet": "if (ids_.find(right_candidate(f, r, b)) != BAD_ID) {"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            303,
+            310
+          ],
+          "snippet": "Key nf = shl2(f);"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            542,
+            547
+          ],
+          "snippet": "return orient == 0 ? n.right : complement_mask(n.left);"
+        }
+      ]
+    },
+    {
+      "id": "unitigs",
+      "title": "Extract unitigs",
+      "detail": "Start at degree boundaries, then unvisited edges; extend through nodes with one edge in and one out.",
+      "methods": [
+        "repeat_and_path_resolution/path_selection/unitig_extraction"
+      ],
+      "condition": "If nonempty",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            492,
+            492
+          ],
+          "snippet": "if (nodes_.empty()) return;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            497,
+            501
+          ],
+          "snippet": "if (popcount4(incoming(id, orient)) != 1 || popcount4(out) != 1) {"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            515,
+            517
+          ],
+          "snippet": "if ((out & (1u << b)) && !is_visited(id, orient, b)) {"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            584,
+            597
+          ],
+          "snippet": "const size_t max_steps = nodes_.size() * 2 + static_cast<size_t>(K) + 10;"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            593,
+            597
+          ],
+          "snippet": "if (cycle && id == start_id && orient == start_orient) break;"
+        }
+      ]
+    },
+    {
+      "id": "emit",
+      "title": "Filter and write contigs",
+      "detail": "Write walks of at least 500 bp as FASTA with 80-base lines; an empty graph yields an empty file.",
+      "methods": [],
+      "condition": null,
+      "drops": "walks shorter than 500 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            501,
+            501
+          ],
+          "snippet": "if (seq.size() >= 500) emit(std::move(seq));"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            517,
+            517
+          ],
+          "snippet": "if (seq.size() >= 500) emit(std::move(seq));"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            605,
+            607
+          ],
+          "snippet": "for (size_t i = 0; i < seq.size(); i += 80) {"
+        },
+        {
+          "file": "assembler.cpp",
+          "lines": [
+            639,
+            645
+          ],
+          "snippet": "std::ofstream out(output);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "count"
+    ],
+    [
+      "solid"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "unitigs"
+    ],
+    [
+      "emit"
+    ]
+  ],
+  "loops": [],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA"
+    }
+  ]
+}

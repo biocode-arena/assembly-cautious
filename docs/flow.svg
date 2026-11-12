@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="801" viewBox="0 0 480 801" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How cautious 0.1.0 works</title>
+<desc id="figure-description">cautious 0.1.0, assembly: 5 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="800" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">cautious 0.1.0</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,222 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,353 V377" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,466 V490" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,579 V603" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,689 V713" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<g data-stage="count">
+<rect x="16" y="136" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Count canonical 55-mers</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Pool canonical 55-mers from all Illumina reads; reset at non-ACGT</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">bases; ignore quality scores.</text>
+<text x="28" y="206.96" font-size="11" fill="#56657a">Drops: non-ACGT 55-mer windows</text>
+</g>
+<g data-stage="solid">
+<rect x="16" y="246" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="265.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Keep repeated 55-mers</text>
+<text x="28" y="308.32" font-size="12" fill="#56657a">Keep only canonical 55-mers counted at least twice across the pooled</text>
+<text x="28" y="323.32" font-size="12" fill="#56657a">reads.</text>
+<text x="28" y="337.96" font-size="11" fill="#56657a">Drops: 55-mers observed once</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="377" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="389" width="8" height="8" transform="rotate(45 32 393)" fill="#D55E00"/>
+<text x="40" y="396.96" font-size="11" fill="#56657a" font-weight="600">Graph model · If 55-mers remain</text>
+<text x="28" y="419.04" font-size="14" fill="#202c3a" font-weight="600">Build a de Bruijn graph</text>
+<text x="28" y="439.32" font-size="12" fill="#56657a">Connect retained 55-mers by exact 54-base overlaps, with forward</text>
+<text x="28" y="454.32" font-size="12" fill="#56657a">and reverse traversal orientations.</text>
+</g>
+<g data-stage="unitigs">
+<rect x="16" y="490" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="509.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution · If nonempty</text>
+<text x="28" y="532.04" font-size="14" fill="#202c3a" font-weight="600">Extract unitigs</text>
+<text x="28" y="552.32" font-size="12" fill="#56657a">Start at degree boundaries, then unvisited edges; extend through</text>
+<text x="28" y="567.32" font-size="12" fill="#56657a">nodes with one edge in and one out.</text>
+</g>
+<g data-stage="emit">
+<rect x="16" y="603" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="624.04" font-size="14" fill="#202c3a" font-weight="600">Filter and write contigs</text>
+<text x="28" y="644.32" font-size="12" fill="#56657a">Write walks of at least 500 bp as FASTA with 80-base lines; an empty</text>
+<text x="28" y="659.32" font-size="12" fill="#56657a">graph yields an empty file.</text>
+<text x="28" y="673.96" font-size="11" fill="#56657a">Drops: walks shorter than 500 bp</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV with FASTQ paths</text>
+</g>
+<g>
+<rect x="16" y="713" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="733.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="750.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<rect x="16" y="779" width="8" height="8" transform="rotate(45 20 783)" fill="#D55E00"/>
+<text x="30" y="786.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

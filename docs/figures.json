@@ -1,0 +1,19 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 5,
+  "flow_stage_titles": [
+    "Count canonical 55-mers",
+    "Keep repeated 55-mers",
+    "Build a de Bruijn graph",
+    "Extract unitigs",
+    "Filter and write contigs"
+  ],
+  "tool": "cautious 0.1.0",
+  "category": "assembly",
+  "ontology_task": "assembly",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 33,
+  "tool_method_count": 3,
+  "ontology_outside_count": 1,
+  "ontology_alt": "cautious is not ranked in assembly (Combined 0.1, SOTA baseline 84.6). It uses 3 ontology methods; 1 is outside the reference library (1 published in field)."
+}
