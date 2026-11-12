@@ -22,20 +22,12 @@ Rank Not recorded of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How cautious 0.1.0 works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-cautious reads plain or gzipped FASTQ through zlib and pools all listed Illumina files.
-It slides over each read and counts exact canonical 55-mers in an open-addressed table, with exact 110-bit keys held in two 64-bit words; hash collisions are resolved by full-key comparison and linear probing.
-K-mers that contain a non-ACGT base are skipped.
-Counts saturate at 65535.
-A k-mer is solid when it was seen at least twice, and each solid k-mer becomes a node in a second table.
-An edge joins two solid nodes whose 54-base overlaps are compatible, without requiring or counting read observations of the transition.
-Both strands share one canonical node, and traversal tracks orientation.
-Contigs come from a walker that follows non-branching paths.
-Each path starts at a node with no or several predecessors or successors and continues until the next branch, a dead end or an already visited edge, so repeat junctions are never resolved.
-A second pass traverses the remaining cyclic edges.
-Paths shorter than 500 bp are dropped.
-There is no error correction, bubble removal, tip clipping or mate-pair use.
-The code is single-threaded, and the thread argument is ignored.
-It does not use a GPU.
+- Counts exact canonical 55-mers, skipping non-ACGT k-mers and saturating counts at 65535
+- Links k-mers seen at least twice by compatible 54-base overlaps without requiring observed read transitions
+- Walks non-branching paths until a branch, dead end or visited edge
+- Omits error correction, bubble removal, tip clipping and mate-pair use
+- Runs single-threaded without a GPU and ignores the thread argument
+- Retains paths of at least 500 bp
 
 ## Design compared with established tools
 
